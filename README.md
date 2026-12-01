@@ -38,12 +38,11 @@ Either download them by hand from the competition's **Data** tab and drop them i
 
 ```bash
 pip install kaggle          # then put your API token in ~/.kaggle/kaggle.json
-kaggle competitions download -c <competition-slug> -p data/raw
+kaggle competitions download -c churn-prediction-26-27 -p data/raw
 unzip data/raw/*.zip -d data/raw && rm data/raw/*.zip
 ```
 
-Replace `<competition-slug>` with the slug from the competition URL
-(`kaggle.com/competitions/<slug>`). The competition is private, so you must have joined it.
+The competition is private, so you must have joined it with the Kaggle account whose token you use.
 
 ### Running the EDA
 

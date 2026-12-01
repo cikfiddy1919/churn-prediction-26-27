@@ -1,54 +1,58 @@
 # Churn Prediction 26/27
 
-Kaggle class competition: predict churn for users of a music-streaming service from an
-event log (2018-10-01 → 2018-11-20). Authors: David Cirnici, Kim Louis de Bagneux.
+Kaggle competition `churn-prediction-26-27`: predict churn for 2,904 users of a music
+streaming service from 17.5M event-log rows.
 
-Project context and the findings that drive every decision are in [`CLAUDE.md`](CLAUDE.md);
-the roadmap is in [`PLAN.md`](PLAN.md).
+## Findings
+
+(filled in as we go)
 
 ## Setup
 
 ```bash
-# 1. clone
 git clone git@github.com:cikfiddy1919/churn-prediction-26-27.git
 cd churn-prediction-26-27
-
-# 2. create the virtual environment (Python 3.13 was used; 3.11+ should work)
 python3 -m venv .venv
-source .venv/bin/activate
-
-# 3. install dependencies
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-# 4. strip notebook outputs on commit — REQUIRED, once per clone
-nbstripout --install --attributes .gitattributes
 ```
 
-Step 4 matters: the filter lives in `.git/config`, which is **not** cloned. Skip it and
-every notebook you commit carries ~800 KB of outputs, which makes diffs unreadable and
-merge conflicts constant.
-
-### Getting the data
-
-The three files go in `data/raw/` (they are gitignored — 737 MB, never commit them):
-`train.parquet`, `test.parquet`, `Example_submission.csv`.
-
-Either download them by hand from the competition's **Data** tab and drop them in
-`data/raw/`, or use the Kaggle CLI:
+Then download the data from Kaggle into `data/raw/` (gitignored — never commit it).
+Either grab the files by hand from the competition's **Data** tab, or use the Kaggle CLI
+(`pip install kaggle`, API token in `~/.kaggle/kaggle.json`, and you must have joined the
+competition):
 
 ```bash
-pip install kaggle          # then put your API token in ~/.kaggle/kaggle.json
 kaggle competitions download -c churn-prediction-26-27 -p data/raw
 unzip data/raw/*.zip -d data/raw && rm data/raw/*.zip
 ```
 
-The competition is private, so you must have joined it with the Kaggle account whose token you use.
+## Repo map
 
-### Running the EDA
+| path | what it is for |
+|---|---|
+| `README.md` | this file: problem, setup, map, results |
+| `CLAUDE.md` | project context and open questions for Claude Code |
+| `.gitignore` | keeps data, caches and the venv out of git |
+| `requirements.txt` | pinned Python dependencies |
+| `.vscode/settings.json` | hides `.venv`, `__pycache__`, `.ipynb_checkpoints` in the explorer |
+| `data/raw/` | the three Kaggle files go here (gitignored; only the placeholders are tracked) |
+| `notebooks/` | the analysis, one notebook per stage — see below |
 
-```bash
-jupyter lab notebooks/01_eda.ipynb
-```
+## Notebook order
 
-The first run builds the user-level aggregates into `data/interim/` (a few minutes);
-later runs read them from there. Delete `data/interim/` to force a rebuild.
+1. `01_eda.ipynb` — explore the files, check data quality, define the target, compare train and test, move from events to users.
+2. `02_features.ipynb` — build the per-user, model-ready table, design the cut-offs, assign CV folds, save to `data/processed/`.
+3. `03_models.ipynb` — baselines, gradient boosting, compare on CV, pick one, build `submission.csv`.
+
+## Results
+
+| date | author | model | features | CV AUC | LB score |
+|---|---|---|---|---|---|
+
+## Working together
+
+- One person per notebook, agreed before you start.
+- `git pull` before you start, `git push` when you stop.
+- If you only ran a notebook without changing it, discard the output churn with
+  `git checkout <notebook>` instead of committing it.

@@ -32,8 +32,7 @@ unzip data/raw/*.zip -d data/raw && rm data/raw/*.zip
 | path | what it is for |
 |---|---|
 | `README.md` | this file: problem, setup, map, results |
-| `CLAUDE.md` | project context and open questions for Claude Code |
-| `.gitignore` | keeps data, caches and the venv out of git |
+| `.gitignore` | keeps the data files and the venv out of git |
 | `requirements.txt` | pinned Python dependencies |
 | `.vscode/settings.json` | hides `.venv`, `__pycache__`, `.ipynb_checkpoints` in the explorer |
 | `data/raw/` | the three Kaggle files go here (gitignored; only the placeholders are tracked) |

@@ -11,3 +11,6 @@ lightgbm==4.7.0
 
 # lets VS Code run the notebooks inside this venv
 ipykernel==7.4.0
+
+# optuna for hyperparameter tuning
+optuna==5.1.0

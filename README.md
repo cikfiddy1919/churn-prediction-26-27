@@ -5,7 +5,12 @@ streaming service from 17.5M event-log rows.
 
 ## Findings
 
-(filled in as we go)
+- **Task:** predict which users cancel in the 10 days after 2018-11-20; scored by balanced accuracy.
+- **Design:** each training row is a (user, cut-off) pair. Features use only events before the cut-off; the label is a cancellation in the next 10 days. Six cut-offs, every 5 days from 16 Oct to 10 Nov. Folds are grouped by user so a user is never in both train and validation.
+- **Model:** LightGBM tuned with Optuna, 5 seeds averaged, 39 features (rates, trends, session shape). Cross-validated AUC about 0.75, balanced accuracy about 0.69. The threshold is the one that maximises balanced accuracy on out-of-fold predictions.
+- **What did not help:** class weights, extra feature families, fixed time windows, blending with Extra Trees (+0.002 AUC, within noise).
+- **Leaderboard:** scores of 0.68 to 0.69 for all versions. With about 150 churners in the test set the public score has a noise of roughly ±0.02, so the versions cannot be told apart.
+- **Open question:** the model flags about 47% of test users but about 33% in cross-validation. Test users have longer history and more recent activity. Flagging 35% instead scored 0.689 (no clear difference).
 
 ## Setup
 
@@ -47,7 +52,9 @@ unzip data/raw/*.zip -d data/raw && rm data/raw/*.zip
 ## Results
 
 | date | author | model | features | CV AUC | LB score |
-|---|---|---|---|---|---|
+| 2026-12-03 | David& Kim| LightGBM tuned, 3 cut-offs | 39 | 0.752 | 0.68198 |
+| 2026-12-10 | David & Kim | LightGBM tuned, 6 cut-offs, 5 seeds | 39 | 0.750 | 0.68495 |
+| 2026-12-10 | David & Kim | same, flag 35% of test users | 39 | 0.750 | 0.68866 |
 
 ## Working together
 

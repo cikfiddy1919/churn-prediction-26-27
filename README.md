@@ -16,7 +16,7 @@ streaming service will churn, using a log of 17.5M user actions (songs played, p
 - **Scores:** cross-validation AUC 0.75, balanced accuracy 0.69. Kaggle score 0.68 to 0.69.
 - **What did not help:** class weights, extra feature families, fixed time windows, and mixing LightGBM with Extra Trees (+0.002 AUC, too small to matter).
 - **Why our versions all score the same on Kaggle:** the test set has only about 150 churners, so any difference under 0.02 is luck.
-- **Open question:** the model flags 47% of test users as churners but only 33% in training. Test users have longer histories and were active more recently, which may explain it. Flagging only 35% scored 0.689, no real difference.
+- **Open question:** the model flags 47% of test users as churners but only 33% in training. Test users have longer histories and were active more recently, but we checked history length and long-silent users and neither explains it, so the cause is unknown. Flagging only 35% scored 0.689, no real difference.
 
 ## Setup
 
@@ -27,6 +27,8 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+On macOS, LightGBM also needs a system library: `brew install libomp`.
 
 Put the Kaggle data in `data/raw/`. Never commit it: the files are too big for GitHub.
 Download them from the competition's **Data** tab, or with the Kaggle CLI
@@ -47,6 +49,7 @@ unzip data/raw/*.zip -d data/raw && rm data/raw/*.zip
 | `.vscode/settings.json` | hides clutter folders in VS Code |
 | `data/raw/` | the three Kaggle files (not in git) |
 | `data/processed/` | files created by notebooks 02 and 03 (not in git) |
+| `submissions/` | the final file we submitted to Kaggle |
 | `notebooks/` | the three notebooks, run in order |
 
 ## How to run it
@@ -55,7 +58,7 @@ Run the notebooks in this order. Each one uses what the previous one saved.
 
 1. `01_eda.ipynb`: look at the data, check its quality, define churn, compare train and test.
 2. `02_features.ipynb`: build one row per user with their features and label. Saves `train_panel.parquet` and `test_features.parquet` in `data/processed/`.
-3. `03_models.ipynb`: train and compare models, pick the best one. Saves `submission.csv` and `submission_flag35.csv` (35% of users flagged) in `data/processed/`.
+3. `03_models.ipynb`: train and compare models, pick the best one. Saves `submission.csv` and `submission_flag35.csv` (35% of users flagged) in `data/processed/`. A copy of the final file is kept in `submissions/`.
 
 `data/processed/` is not in git. After cloning, or after a pull that changes notebook 02, run 02 again before 03.
 
@@ -81,6 +84,8 @@ We kept LightGBM alone. The mix is only 0.002 better, which is within the normal
 | 2026-12-10 | same, 35% of users flagged | 0.750 | 0.68866 |
 
 All by David & Kim, with 39 features.
+
+**Final submission:** `submissions/v2_flag35_0.68866_FINAL.csv` (Kaggle score 0.68866), made by `03_models.ipynb` and marked with the git tag `final-submission`. We kept the version that flags 35% of users because cross-validation puts the best share of flagged users near 33%. Its lead over the other version (+0.004) is within the noise of the leaderboard.
 
 ## Working together
 
